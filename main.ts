@@ -1,5 +1,5 @@
 // Round 10 entry checker: validates the hand-posted list against the
-// four pool posts chosen for this round, then emits a stable summary.
+// three pool posts chosen for this round, then emits a stable summary.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -8,7 +8,6 @@ const code = "makefun-gazebo-binder-crab";
 const handle = "anhaonb66";
 const floor = 2130763312912814529n;
 const targets = [
-  ["2130831182187356328", "Heyron"],
   ["2131609664681083027", "Swipefast"],
   ["2132629919830274265", "Token launch radar winners"],
   ["2133235348855734462", "Nimvo"],
@@ -30,7 +29,7 @@ if (new Set(targets.map(([id]) => id)).size !== targets.length) {
 
 const raw = JSON.parse(readFileSync(join(bot, "POSTS.json"), "utf8"));
 if (!Array.isArray(raw.posts) || raw.posts.length !== targets.length) {
-  stop("POSTS.json must list exactly four posts");
+  stop("POSTS.json must list exactly three posts");
 }
 
 const pattern = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)$/;
