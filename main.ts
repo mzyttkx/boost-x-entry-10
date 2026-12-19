@@ -1,5 +1,7 @@
 // Round 10 entry checker: validates the hand-posted list against the
-// three pool posts chosen for this round, then emits a stable summary.
+// four pool posts chosen for this round, then emits a stable summary.
+// The fourth post was added after the first submission showed that an
+// earlier target sat outside the @makefunai pool.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,6 +13,7 @@ const targets = [
   ["2131609664681083027", "Swipefast"],
   ["2132629919830274265", "Token launch radar winners"],
   ["2133235348855734462", "Nimvo"],
+  ["2131489503575740727", "WalletFeed"],
 ] as const;
 const bot = process.env.MAKEFUN_BOT_DIR ?? "/bot";
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
@@ -29,7 +32,7 @@ if (new Set(targets.map(([id]) => id)).size !== targets.length) {
 
 const raw = JSON.parse(readFileSync(join(bot, "POSTS.json"), "utf8"));
 if (!Array.isArray(raw.posts) || raw.posts.length !== targets.length) {
-  stop("POSTS.json must list exactly three posts");
+  stop("POSTS.json must list exactly four posts");
 }
 
 const pattern = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)$/;
@@ -43,6 +46,10 @@ const posts = raw.posts.map((url: unknown, i: number) => {
   }
   return { url, id: m[2], target: targets[i][0], targetName: targets[i][1] };
 });
+
+if (new Set(posts.map((p) => p.id)).size !== posts.length) {
+  stop("posts repeat");
+}
 
 for (let i = 1; i < posts.length; i++) {
   if (BigInt(posts[i].id) <= BigInt(posts[i - 1].id)) {
