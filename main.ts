@@ -58,7 +58,9 @@ const gaps = posts.slice(1).map((p, i) =>
 );
 for (const gap of gaps) {
   if (gap < 60) stop(`posting gap ${gap}s is implausibly fast`);
+  if (gap > 3600) stop(`posting gap ${gap}s spans over an hour`);
 }
+const spanSeconds = gaps.reduce((sum, gap) => sum + gap, 0);
 
 mkdirSync(out, { recursive: true });
 writeFileSync(
@@ -67,6 +69,6 @@ writeFileSync(
 );
 writeFileSync(
   join(out, "summary.json"),
-  JSON.stringify({ slug, code, handle, gapsSeconds: gaps, posts }, null, 2) + "\n",
+  JSON.stringify({ slug, code, handle, gapsSeconds: gaps, spanSeconds, posts }, null, 2) + "\n",
 );
 console.log(`round10: ${posts.length} posts ready, code ${code}`);
